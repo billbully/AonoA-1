@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#030712">
+<meta name="description" content="AonoA-01 — présence numérique interactive">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<title>AonoA-01 — Présence numérique</title>
+<style>
+:root{--bg:#02060e;--panel:rgba(7,16,31,.84);--line:#1d4e7a;--glow:#4aa8ff;--text:#eaf5ff;--muted:#9bb8cf;--ok:#5de39a}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:radial-gradient(circle at 50% 10%,#102846 0,#030712 48%,#000 100%);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+body{display:flex;justify-content:center;padding:16px}.app{width:min(100%,620px)}
+.top{display:flex;justify-content:space-between;align-items:center;padding:6px 2px 14px}.brand{font-weight:900;letter-spacing:.2em}.status{font-size:12px;color:var(--muted)}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 10px var(--ok);margin-right:6px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:26px;padding:14px;box-shadow:0 18px 70px #0008,0 0 35px #1689ff1a;backdrop-filter:blur(14px)}
+.avatar{height:min(68vh,590px);min-height:390px;position:relative;border-radius:20px;overflow:hidden;background:#061020;display:grid;place-items:center}
+.avatar img{width:100%;height:100%;object-fit:cover;object-position:center 18%;filter:brightness(.72) contrast(1.08) saturate(.95);animation:breath 4.8s ease-in-out infinite}
+.avatar::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 5px,#4aa8ff0b 6px),linear-gradient(180deg,#4aa8ff0a,#0003)}
+.ring{position:absolute;width:min(72vw,360px);height:min(72vw,360px);border:1px solid #4aa8ff66;border-radius:50%;box-shadow:0 0 40px #4aa8ff22,inset 0 0 35px #4aa8ff12;animation:spin 16s linear infinite}.ring::before,.ring::after{content:"";position:absolute;border-radius:50%;inset:10%;border:1px dashed #4aa8ff55}.ring::after{inset:28%;border-style:solid}
+.scan{position:absolute;left:0;right:0;top:-2px;height:2px;background:#79c4ff;box-shadow:0 0 16px #79c4ff;animation:scan 4s linear infinite;opacity:.8}
+.identity{position:absolute;left:14px;right:14px;bottom:14px;padding:11px 13px;border:1px solid #3b6d96aa;border-radius:15px;background:#020914c7;backdrop-filter:blur(10px)}.identity b{letter-spacing:.16em}.identity small{display:block;color:#9ec5e5;margin-top:3px}
+.msg{margin-top:12px;min-height:58px;padding:12px 13px;border:1px solid #1c4368;border-radius:15px;background:#030d1bd9;color:#b9d5e9;line-height:1.4}
+.controls{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:10px}.controls button,.send{border:1px solid #285d8b;background:#07182b;color:var(--text);border-radius:13px;padding:12px 8px;font-weight:750}.controls button:active,.send:active{transform:scale(.98)}
+.chat{margin-top:10px;display:flex;gap:8px}.chat input{min-width:0;flex:1;border:1px solid #285d8b;border-radius:13px;background:#020914;color:#fff;padding:12px;outline:none}.chat input:focus{border-color:#59b4ff;box-shadow:0 0 0 3px #4aa8ff18}
+.privacy{margin:10px 2px 0;color:#7595ad;font-size:11px;text-align:center}
+@keyframes breath{0%,100%{transform:scale(1.012)}50%{transform:scale(1.026)}}@keyframes spin{to{transform:rotate(360deg)}}@keyframes scan{0%{top:0%}100%{top:100%}}
+@media(max-width:430px){.controls button{font-size:12px}.avatar{min-height:420px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top"><div class="brand">AONOA-01</div><div class="status"><span class="dot"></span><span id="net">PRÊT</span></div></div>
+  <section class="card">
+    <div class="avatar" id="avatar">
+      <img src="assets/aonoa_avatar.jpg" alt="AonoA">
+      <div class="ring"></div><div class="scan"></div>
+      <div class="identity"><b>AONOA</b><small>Présence numérique • Français / English</small></div>
+    </div>
+    <div class="msg" id="msg">Bonjour. Je suis AonoA-01. Je peux parler, écouter et réagir.</div>
+    <div class="controls">
+      <button id="speak">🔊 Parler</button>
+      <button id="listen">🎙️ Écouter</button>
+      <button id="react">✨ Réagir</button>
+    </div>
+    <div class="chat">
+      <input id="input" autocomplete="off" placeholder="Écris à AonoA…">
+      <button class="send" id="send">Envoyer</button>
+    </div>
+    <div class="privacy">Mode local : aucune clé secrète n'est stockée dans cette page. Un serveur peut être branché plus tard via /api/chat.</div>
+  </section>
+</div>
+<script>
+const $=s=>document.querySelector(s), msg=$("#msg"), input=$("#input"), net=$("#net"), avatar=$("#avatar");
+const responses = {
+  fr: [
+    "Je t'écoute. Que veux-tu construire avec moi ?",
+    "Je suis AonoA-01. Mon identité est prête ; mon intelligence peut être reliée à un serveur.",
+    "Je peux évoluer par mises à jour : apparence, voix, mouvements et comportement.",
+    "Présence numérique active. Nous pouvons maintenant ajouter une mémoire et une IA distante."
+  ],
+  en: [
+    "I'm listening. What would you like to build with me?",
+    "I am AonoA-01. My identity is ready; my intelligence can be connected to a server.",
+    "I can evolve through updates: appearance, voice, movement and behavior.",
+    "Digital presence active. We can now add memory and a remote AI."
+  ]
+};
+let lang="fr", last=0;
+function setMsg(t){msg.textContent=t}
+function speakText(t){
+  if(!("speechSynthesis" in window)){setMsg(t+" (Synthèse vocale indisponible.)");return}
+  speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(t); u.lang=lang==="fr"?"fr-FR":"en-US"; u.rate=.93; u.pitch=.78; speechSynthesis.speak(u);
+}
+$("#speak").onclick=()=>{const t=lang==="fr"?"Bonjour. Je suis AonoA. Je suis votre présence numérique.":"Hello. I am AonoA. I am your digital presence.";setMsg(t);speakText(t)};
+$("#react").onclick=()=>{avatar.animate([{transform:"scale(1)"},{transform:"scale(1.025)"},{transform:"scale(1)"}],{duration:700,easing:"ease-out"});setMsg(lang==="fr"?"Je te regarde… réaction terminée.":"I'm looking at you… reaction complete.")};
+
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(SR){
+  const rec=new SR(); rec.lang="fr-FR"; rec.interimResults=false; rec.continuous=false;
+  $("#listen").onclick=()=>{setMsg("J'écoute…");net.textContent="ÉCOUTE";try{rec.start()}catch(e){}};
+  rec.onresult=e=>{const t=e.results[0][0].transcript;input.value=t;net.textContent="PRÊT";answer(t)};
+  rec.onerror=()=>{net.textContent="PRÊT";setMsg("Je n'ai pas reçu la voix. Tu peux aussi écrire ton message.")};
+  rec.onend=()=>{net.textContent="PRÊT"};
+}else $("#listen").onclick=()=>setMsg("La reconnaissance vocale n'est pas disponible dans ce navigateur. Essaie Chrome Android.");
+
+async function answer(text){
+  const clean=text.trim(); if(!clean)return;
+  setMsg("AonoA réfléchit…"); net.textContent="RÉFLEXION";
+  try{
+    const r=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:clean,avatar_id:"AONOA-001",language:lang})});
+    if(r.ok){const d=await r.json(); if(d.reply){setMsg(d.reply);speakText(d.reply);net.textContent="PRÊT";return}}
+  }catch(e){}
+  const arr=responses[lang]; const reply=arr[last++%arr.length]; setMsg(reply); speakText(reply); net.textContent="MODE LOCAL";
+}
+$("#send").onclick=()=>{answer(input.value);input.value=""};
+input.addEventListener("keydown",e=>{if(e.key==="Enter"){$("#send").click()}});
+if(location.protocol==="https:"||location.hostname==="localhost"||location.hostname==="127.0.0.1")net.textContent="EN LIGNE"; else net.textContent="LOCAL";
+</script>
+</body>
+</html>
